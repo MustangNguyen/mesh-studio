@@ -23,7 +23,7 @@ Mesh Studio là giao diện chạy cục bộ trên Linux để xem và rút g�
 [Desktop Entry]
 Type=Application
 Name=Mesh Studio
-Exec=/usr/bin/python3 "/duong/dan/mesh-studio/mesh-ui/launch.py"
+Exec="/duong/dan/mesh-studio/mesh-ui/mesh-studio"
 Icon=/duong/dan/mesh-studio/mesh-ui/icon.png
 Terminal=false
 Categories=Graphics;3DGraphics;
