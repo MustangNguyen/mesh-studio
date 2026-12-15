@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesh Studio · meshoptimizer</title>
+  <link rel="icon" href="/icon.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/viewer.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="mark" aria-hidden="true">◇</span> meshoptimizer</div>
+      <div class="file-actions">
+        <label class="open">Mở mô hình <input id="file" type="file" accept=".obj,.glb,.fbx"></label>
+        <button id="export" type="button" disabled>Xuất GLB</button>
+        <button id="export-fbx" type="button" disabled>Xuất FBX</button>
+        <button id="quit" type="button">Thoát</button>
+      </div>
+    </header>
+    <div class="title">
+      <div><h1>Mesh Studio</h1><p id="name">Mô hình mẫu</p></div>
+      <div class="view-options">
+        <label><input id="wire" type="checkbox" checked> Hiện cạnh lưới</label>
+        <button id="reset" type="button">Đặt lại góc nhìn</button>
+      </div>
+    </div>
+    <section class="compare" aria-label="So sánh lưới">
+      <article>
+        <div class="panel-title"><h2>Lưới gốc</h2><span id="original-count">—</span></div>
+        <canvas id="original" aria-label="Hình 3D của lưới gốc"></canvas>
+      </article>
+      <article>
+        <div class="panel-title"><h2><i></i>Lưới rút gọn</h2><span id="reduced-count">—</span></div>
+        <canvas id="reduced" aria-label="Hình 3D của lưới rút gọn"></canvas>
+      </article>
+    </section>
+    <section class="controls" aria-label="Rút gọn lưới">
+      <div class="slider-title">
+        <label for="ratio">Tỷ lệ tam giác mục tiêu</label>
+        <output id="target" for="ratio">35%</output>
+      </div>
+      <input id="ratio" type="range" min="1" max="100" value="35" disabled>
+      <div class="bounds"><span>1%</span><span>100%</span></div>
+      <div class="control-footer">
+        <span id="status" role="status" aria-live="polite">Đang tải mô hình mẫu…</span>
+        <span>Kéo để xoay · Cuộn để thu phóng</span>
+      </div>
+    </section>
+  </main>
+  <div id="closed" class="closed" hidden role="status">Mesh Studio đã tắt.</div>
+</body>
+</html>
