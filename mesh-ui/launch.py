@@ -88,7 +88,7 @@ def run(log):
         window = subprocess.Popen([
             browser, f"--app={ORIGIN}/", f"--user-data-dir={STATE / 'browser'}",
             "--class=mesh-studio", "--no-first-run", "--no-default-browser-check",
-            "--disable-background-mode",
+            "--disable-background-mode", "--disable-features=Translate",
         ], stdout=log, stderr=log, start_new_session=True,
             env={**os.environ, "CHROME_CONFIG_HOME": str(CHROME_CONFIG)})
         while window.poll() is None and server_ready():
