@@ -3,6 +3,7 @@ import fcntl
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -22,14 +23,30 @@ def server_ready():
         return False
 
 
-def stop(process):
-    if process is not None and process.poll() is None:
-        process.terminate()
+def stop_group(process):
+    if process is None:
+        return
+
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        process.wait()
+        return
+
+    deadline = time.monotonic() + 3
+    while time.monotonic() < deadline:
+        process.poll()
         try:
-            process.wait(timeout=3)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait()
+            os.killpg(process.pid, 0)
+        except ProcessLookupError:
+            return
+        time.sleep(0.05)
+
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    process.wait()
 
 
 def run(log):
@@ -43,6 +60,7 @@ def run(log):
         if not server_ready():
             server = subprocess.Popen(
                 [sys.executable, str(ROOT / "server.py")], stdout=log, stderr=log,
+                start_new_session=True,
             )
             deadline = time.monotonic() + 8
             while not server_ready():
@@ -53,19 +71,21 @@ def run(log):
         window = subprocess.Popen([
             browser, f"--app={ORIGIN}/", f"--user-data-dir={STATE / 'browser'}",
             "--class=mesh-studio", "--no-first-run", "--no-default-browser-check",
-            "--disable-background-mode",
-        ], stdout=log, stderr=log)
+            # Crashpad starts in a separate session, outside the app's process group.
+            "--disable-background-mode", "--disable-crashpad-for-testing",
+        ], stdout=log, stderr=log, start_new_session=True)
         while window.poll() is None and server_ready():
             time.sleep(0.35)
         if window.poll():
             raise RuntimeError("Không mở được cửa sổ Mesh Studio.")
     finally:
-        stop(window)
+        stop_group(window)
         if server is not None:
             try:
                 server.wait(timeout=0.5)
             except subprocess.TimeoutExpired:
-                stop(server)
+                pass
+            stop_group(server)
 
 
 def main():
